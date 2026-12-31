@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Depends, status, APIRouter
+from fastapi import HTTPException, Depends, status, APIRouter, Query
 from sqlalchemy.orm import Session
 from typing import List
 from app.dependencies import get_db
@@ -16,8 +16,11 @@ def create_task(task: schemas.TaskCreate, db: Session = Depends(get_db), current
   return get_tasks
 
 @router.get("/", response_model=List[schemas.TaskResponse], status_code=status.HTTP_200_OK)
-def get_all_task(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-  all_tasks = db.query(models.Task).filter(models.Task.owner_id == current_user.user_id).all()
+def get_all_task(completed: bool | None  = None, limit: int = Query(default=10, ge=1, le=100), skip: int = Query(default=0, ge=0), db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+  query = db.query(models.Task).filter(models.Task.owner_id == current_user.user_id)
+  if completed is not None:
+    query = query.filter(models.Task.completed == completed)
+  all_tasks = query.offset(skip).limit(limit).all()
   return all_tasks
 
 @router.get("/{task_id}", response_model=schemas.TaskResponse, status_code=status.HTTP_200_OK)
