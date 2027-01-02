@@ -27,7 +27,7 @@ def register_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
 
 @router.post("/login", response_model=schemas.Token)
 def user_login(user_credentials: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-  find_user = db.query(models.User).filter(models.User.email == user_credentials.username).first()
+  find_user = db.query(models.User).filter(models.User.username == user_credentials.username).first()
   if find_user is None:
     raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Invalid Username or Password!")
   if not password_verify(user_credentials.password, find_user.password):
